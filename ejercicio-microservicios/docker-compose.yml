@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  gateway:
+    image: nginx:alpine
+    container_name: mi-gateway
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-usuarios
+      - api-productos
+    networks:
+      - red-interna
+
+  api-usuarios:
+    build: ./api-usuarios
+    container_name: servicio-usuarios
+    expose:
+      - "3001"
+    networks:
+      - red-interna
+
+  api-productos:
+    build: ./api-productos
+    container_name: servicio-productos
+    expose:
+      - "3002"
+    networks:
+      - red-interna
+
+networks:
+  red-interna:
+    driver: bridge

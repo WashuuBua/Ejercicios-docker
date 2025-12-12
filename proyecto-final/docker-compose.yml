@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - red-publica
+
+  backend:
+    build: ./backend
+    environment:
+      - DATABASE_URL=postgresql://postgres:pass123@db:5432/proyectodb
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - db
+      - redis
+    networks:
+      - red-publica
+      - red-privada
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pass123
+      POSTGRES_DB: proyectodb
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    networks:
+      - red-privada
+
+  redis:
+    image: redis:alpine
+    networks:
+      - red-privada
+
+volumes:
+  pg-data:
+
+networks:
+  red-publica:
+  red-privada:
